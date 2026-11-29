@@ -43,7 +43,7 @@ use crate::{
 /// Upper bound on how many elements to pre-allocate from an untrusted length
 /// prefix, so a forged prefix cannot trigger an unbounded allocation (DoS).
 #[inline]
-fn prealloc_cap<T>() -> usize {
+pub(crate) fn prealloc_cap<T>() -> usize {
     const PREALLOC_BUDGET: usize = 1 << 16; // 64 KiB
     (PREALLOC_BUDGET / core::mem::size_of::<T>().max(1)).max(1)
 }

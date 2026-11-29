@@ -22,6 +22,7 @@
 
 use std::io;
 
+use crate::embedded::prealloc_cap;
 use crate::{
     DecodeError, FieldName, ReadRaw, ReadStruct, ReadTuple, ReadUnion, StrictDecode, StrictEnum,
     StrictStruct, StrictSum, StrictTuple, StrictUnion, TypedRead, VariantName,
@@ -104,8 +105,13 @@ impl<T: AsRef<[u8]>> StreamReader<io::Cursor<T>> {
 impl<R: io::Read> ReadRaw for StreamReader<R> {
     fn read_raw<const MAX_LEN: usize>(&mut self, len: usize) -> io::Result<Vec<u8>> {
         use io::Read;
-        let mut buf = vec![0u8; len];
-        self.0.read_exact(&mut buf)?;
+        // `len` may come from an untrusted length prefix: grow the buffer with the bytes actually
+        // read rather than allocating all of it upfront.
+        let mut buf = Vec::with_capacity(len.min(prealloc_cap::<u8>()));
+        (&mut self.0).take(len as u64).read_to_end(&mut buf)?;
+        if buf.len() < len {
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
         Ok(buf)
     }
 
@@ -291,5 +297,21 @@ impl<R: ReadRaw> ReadUnion for StrictReader<R> {
             parent: self,
         };
         inner(&mut reader)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn read_raw_does_not_preallocate_from_len() {
+        let mut reader = StreamReader::in_memory::<{ usize::MAX }>([1u8, 2, 3]);
+        let err = reader.read_raw::<{ usize::MAX }>(usize::MAX).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::UnexpectedEof);
+
+        let mut reader = StreamReader::in_memory::<{ usize::MAX }>([1u8, 2, 3]);
+        assert_eq!(reader.read_raw::<{ usize::MAX }>(2).unwrap(), vec![1, 2]);
+        assert_eq!(reader.read_raw::<{ usize::MAX }>(1).unwrap(), vec![3]);
     }
 }
