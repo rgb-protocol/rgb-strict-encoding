@@ -481,6 +481,9 @@ name = "rgb-strict-encoding"
 version = "1.0.6"
 dependencies = [
  "amplify",
+ "amplify_apfloat",
+ "amplify_derive",
+ "amplify_num",
  "bitcoin",
  "ciborium",
  "getrandom",
