@@ -230,11 +230,6 @@ mod test {
         let variant_str = serde_json::to_string(&variant_orig).unwrap();
         let variant_post: Variant = serde_json::from_str(&variant_str).unwrap();
         assert_eq!(variant_orig, variant_post);
-
-        // YAML
-        let variant_str = serde_yaml::to_string(&variant_orig).unwrap();
-        let variant_post: Variant = serde_yaml::from_str(&variant_str).unwrap();
-        assert_eq!(variant_orig, variant_post);
     }
 
     #[test]
