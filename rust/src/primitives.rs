@@ -237,7 +237,7 @@ impl NumSize {
     pub(super) const fn from_bytes(bytes: u16) -> Self {
         NumSize(if bytes < 0x20 {
             NumSizeInner::Bytes(bytes as u8)
-        } else if bytes % 16 != 0 {
+        } else if !bytes.is_multiple_of(16) {
             unreachable!()
         } else {
             NumSizeInner::Factored((bytes / 16 - 2) as u8)
