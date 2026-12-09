@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "rgb-strict-encoding"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "amplify",
  "amplify_apfloat",
@@ -399,7 +399,7 @@ dependencies = [
 
 [[package]]
 name = "rgb-strict-encoding-derive"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "amplify",
  "amplify_syn",
@@ -413,7 +413,7 @@ dependencies = [
 
 [[package]]
 name = "rgb-strict-encoding-test"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "amplify",
  "rgb-strict-encoding",
